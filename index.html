@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Flip Game</title>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #f2f2f2; }
+  h1 { margin: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 120px); gap: 10px; justify-content: center; }
+  .card {
+    width: 120px; height: 120px; background: #4CAF50;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; cursor: pointer; border-radius: 10px; color: white;
+    transition: background 0.3s;
+  }
+  .flipped { background: #fff; color: black; border: 2px solid #4CAF50; }
+  .hidden { visibility: hidden; }
+  button { margin: 15px; padding: 10px 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<h1>Vocabulary Flip Game</h1>
+<h2 id="pageTitle">Page 1</h2>
+<div class="grid" id="gameBoard"></div>
+<button onclick="restartGame()">Restart</button>
+<button onclick="nextPage()">Next Page</button>
+
+<script>
+const pages = [
+  [ // Page 1
+    ["respect","尊敬"], ["guess","猜"], ["guest","訪客"], ["emphasize","強調"],
+    ["gesture","手勢"], ["damage","損壞"], ["responsible","要負責任的"], ["government","政府"],
+    ["maintain","維持"], ["ruin","殘骸"], ["decade","十年"], ["robber","強盜"]
+  ],
+  [ // Page 2
+    ["site","位址"], ["item","品項"], ["technology","科技"], ["data","數據"],
+    ["spot","看見"], ["concern","關注"], ["task","任務"], ["thieves","小偷"],
+    ["function","功能"], ["item","品項(重複)"], ["data","數據(重複)"], ["site","位址(重複)"]
+  ]
+];
+
+let currentPage = 0;
+let board = document.getElementById("gameBoard");
+let flippedCards = [];
+let matchedCount = 0;
+
+function startGame() {
+  document.getElementById("pageTitle").textContent = "Page " + (currentPage+1);
+  board.innerHTML = "";
+  flippedCards = [];
+  matchedCount = 0;
+
+  // 建立卡片配對（英文+中文）
+  let cards = [];
+  pages[currentPage].forEach(pair => {
+    cards.push({text: pair[0], pairId: pair[0]});
+    cards.push({text: pair[1], pairId: pair[0]});
+  });
+
+  // 打亂
+  cards.sort(() => Math.random() - 0.5);
+
+  cards.forEach((card, index) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.dataset.pairId = card.pairId;
+    div.textContent = "?";
+    div.onclick = () => flipCard(div, card.text);
+    board.appendChild(div);
+  });
+}
+
+function flipCard(cardDiv, text) {
+  if (cardDiv.classList.contains("flipped") || flippedCards.length === 2) return;
+
+  cardDiv.textContent = text;
+  cardDiv.classList.add("flipped");
+  flippedCards.push(cardDiv);
+
+  if (flippedCards.length === 2) {
+    let [c1, c2] = flippedCards;
+    if (c1.dataset.pairId === c2.dataset.pairId) {
+      setTimeout(() => {
+        c1.classList.add("hidden");
+        c2.classList.add("hidden");
+        flippedCards = [];
+        matchedCount++;
+        if (matchedCount === pages[currentPage].length) {
+          setTimeout(() => alert("🎉 You finished Page " + (currentPage+1) + "!"), 200);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        c1.textContent = "?"; c1.classList.remove("flipped");
+        c2.textContent = "?"; c2.classList.remove("flipped");
+        flippedCards = [];
+      }, 800);
+    }
+  }
+}
+
+function restartGame() {
+  startGame();
+}
+
+function nextPage() {
+  currentPage = (currentPage + 1) % pages.length;
+  startGame();
+}
+
+startGame();
+</script>
+</body>
+</html>
